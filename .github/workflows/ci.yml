@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  ci:
+    name: Lint, Test & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Récupérer le code source
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Installer Node.js 20
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      # 3. Installer les dépendances
+      - name: Install dependencies
+        run: npm ci
+
+      # 4. Linter
+      - name: Run lint
+        run: npm run lint
+
+      # 5. Tests (uniquement si le script "test" existe)
+      - name: Run tests
+        run: |
+          if npm run | grep -q "test"; then
+            npm run test
+          else
+            echo "No test script found. Skipping tests."
+          fi
+
+      # 6. Build de production
+      - name: Build production
+        run: npm run build
